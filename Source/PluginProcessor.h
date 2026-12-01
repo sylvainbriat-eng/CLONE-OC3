@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/PolyOctaveEngine.h"
+#include "Updater.h"
 
 class CloneOC3Processor : public juce::AudioProcessor
 {
@@ -18,7 +19,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "CLONE OC3"; }
+    const juce::String getName() const override { return "BriatOctaver"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -43,6 +44,7 @@ public:
     std::atomic<float> memoryHz { 0.0f };
 
 private:
+    juce::SharedResourcePointer<briat::Updater> updater; // mise à jour pCloud (thread de fond)
     oc3::PolyOctaveEngine engine;
     juce::SmoothedValue<float> directGain, octaveGain;
     juce::HeapBlock<float> monoBuffer;

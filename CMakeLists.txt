@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Version minimale de macOS")
-project(CLONE_OC3 VERSION 0.1.0 LANGUAGES C CXX)
+# Binaire universel : marche sur Mac Apple Silicon ET Intel (les 2 ordis).
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures Mac")
+# Augmenter VERSION à chaque nouvelle version publiée sur pCloud (mise à jour automatique).
+project(BriatOctaver VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,13 +17,14 @@ FetchContent_Declare(JUCE
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(JUCE)
 
-juce_add_plugin(CloneOC3
-    COMPANY_NAME               "Sylvain"
-    BUNDLE_ID                  "com.sylvain.cloneoc3"
+juce_add_plugin(BriatOctaver
+    COMPANY_NAME               "Studio Briat"
+    BUNDLE_ID                  "com.sylvainbriat.briatoctaver"
     PLUGIN_MANUFACTURER_CODE   Sylv
+    # Codes inchangés depuis CLONE OC3 : Live recharge les anciens projets avec BriatOctaver.
     PLUGIN_CODE                Oc3p
     FORMATS                    VST3 AU
-    PRODUCT_NAME               "CLONE OC3"
+    PRODUCT_NAME               "BriatOctaver"
     IS_SYNTH                   FALSE
     NEEDS_MIDI_INPUT           FALSE
     NEEDS_MIDI_OUTPUT          FALSE
@@ -30,22 +34,24 @@ juce_add_plugin(CloneOC3
     VST3_CATEGORIES            Fx Pitch Shift
     AU_MAIN_TYPE               kAudioUnitType_Effect)
 
-target_sources(CloneOC3 PRIVATE
+target_sources(BriatOctaver PRIVATE
     Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    Source/PluginEditor.cpp
+    Source/Updater.cpp)
 
-target_include_directories(CloneOC3 PRIVATE Source)
+target_include_directories(BriatOctaver PRIVATE Source)
 
-target_compile_definitions(CloneOC3 PUBLIC
+target_compile_definitions(BriatOctaver PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-target_link_libraries(CloneOC3
+target_link_libraries(BriatOctaver
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp
+        juce::juce_cryptography
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags

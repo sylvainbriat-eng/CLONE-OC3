@@ -1,4 +1,6 @@
-# CLONE OC3
+# BriatOctaver
+
+(anciennement CLONE OC3 : vos projets Live existants se rouvrent avec BriatOctaver, mêmes réglages.)
 
 Plugin VST3 / AU pour Mac : octave basse polyphonique inspirée du mode **POLY** de l'OC-3.
 Seule la note **la plus grave** que vous jouez reçoit une octave en dessous, à condition d'être sous la fréquence réglée par **RANGE**. Le reste de l'accord reste intact. Aucune latence ajoutée.
@@ -35,7 +37,23 @@ Prérequis : Xcode et CMake (dans Applications).
 bash scripts/build_mac.sh
 ```
 
-Puis dans Ableton Live : Réglages > Plug-ins > activer VST3 > Rescanner.
+Puis dans Ableton Live : Réglages > Plug-ins > activer VST3 > Rescanner. Le plugin est rangé sous **Studio Briat**.
+Le script binaire est universel (Mac Apple Silicon et Intel) et range les anciens « CLONE OC3 » dans
+`~/Library/Application Support/BriatOctaver/secours/`.
+
+## Mise à jour automatique par pCloud (les 2 Mac)
+
+Chaque nouvelle version est déposée dans `pCloud Drive/CLAUDE/APPS STUDIO/MISES-A-JOUR/BriatOctaver/`
+(`BriatOctaver.vst3.zip`, `BriatOctaver.component.zip`, puis `version.json` en dernier, avec la version et le md5 de chaque zip).
+
+Au premier lancement de Live, BriatOctaver regarde ce dossier, une fois, en tâche de fond (jamais pendant le traitement audio) :
+- version plus récente et fichiers complets : il installe la nouvelle version, range l'ancienne dans
+  `~/Library/Application Support/BriatOctaver/secours/<version>/`, et affiche un bandeau vert
+  « Mise à jour … installée : rechargez le plugin ou relancez Live » ;
+- pCloud pas encore synchronisé : bandeau orange, nouvel essai au lancement suivant ;
+- pas de pCloud ou rien de nouveau : rien ne se passe.
+
+Pour publier une version : augmenter `VERSION` dans `CMakeLists.txt`, compiler, puis déposer les zips et `version.json`.
 
 ## Pour les développeurs
 

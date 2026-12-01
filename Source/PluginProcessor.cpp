@@ -96,6 +96,7 @@ void CloneOC3Processor::prepareToPlay (double sampleRate, int samplesPerBlock)
     monoCapacity = juce::jmax (samplesPerBlock, 1);
     monoBuffer.allocate ((size_t) monoCapacity, true);
     setLatencySamples (0); // aucune latence ajoutée
+    updater->startOnce();  // vérifie pCloud une fois par lancement de Live, hors thread audio
 }
 
 void CloneOC3Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)

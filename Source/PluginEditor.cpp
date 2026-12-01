@@ -102,6 +102,19 @@ void CloneOC3Editor::updateAutoState()
 
 void CloneOC3Editor::timerCallback()
 {
+    if (++bannerTicks >= 15) // 2 fois par seconde : message de mise à jour pCloud
+    {
+        bannerTicks = 0;
+        briat::Updater::Kind kind;
+        const auto text = briat::Updater::getStatus (kind);
+        if (text != bannerText)
+        {
+            bannerText = text;
+            bannerInstalled = kind == briat::Updater::Kind::installed;
+            repaint (bannerArea);
+        }
+    }
+
     const auto hz = processor.detectedHz.load();
     const auto newText = noteName (hz);
     const auto newLed = processor.octaveActive.load();
@@ -129,9 +142,11 @@ void CloneOC3Editor::paint (juce::Graphics& g)
 
     g.setColour (accent);
     g.setFont (juce::FontOptions (22.0f, juce::Font::bold));
-    g.drawText ("CLONE OC3", top.removeFromLeft (200), juce::Justification::centredLeft);
+    g.drawText ("BriatOctaver", top.removeFromLeft (160), juce::Justification::centredLeft);
     g.setFont (juce::FontOptions (13.0f));
-    g.drawText ("POLY", top.removeFromLeft (60), juce::Justification::centredLeft);
+    g.drawText ("POLY", top.removeFromLeft (50), juce::Justification::centredLeft);
+    g.setColour (accent.withAlpha (0.5f));
+    g.drawText ("v" JucePlugin_VersionString, top.removeFromLeft (60), juce::Justification::centredLeft);
 
     // Témoin : rouge quand l'octave est active
     auto ledArea = top.removeFromRight (22).withSizeKeepingCentre (14, 14).toFloat();
@@ -146,6 +161,16 @@ void CloneOC3Editor::paint (juce::Graphics& g)
     g.fillRoundedRectangle (getLocalBounds().withTrimmedTop (116).reduced (10).toFloat(), 8.0f);
 
     paintBar (g);
+
+    if (bannerText.isNotEmpty())
+    {
+        const auto r = bannerArea.toFloat();
+        g.setColour ((bannerInstalled ? juce::Colour (0xff2f9e5b) : juce::Colour (0xffd98c1f)).withAlpha (0.9f));
+        g.fillRoundedRectangle (r, 5.0f);
+        g.setColour (juce::Colours::white);
+        g.setFont (juce::FontOptions (11.5f, juce::Font::bold));
+        g.drawFittedText (bannerText, bannerArea.reduced (8, 2), juce::Justification::centred, 2);
+    }
 }
 
 namespace
@@ -226,6 +251,7 @@ void CloneOC3Editor::resized()
     autoButton.setBounds (buttons.removeFromLeft (2 * bw).withSizeKeepingCentre (120, 28)); // sous RANGE + ACTUALISATION
     buttons.removeFromLeft (bw);
     bypassButton.setBounds (buttons.removeFromLeft (bw).withSizeKeepingCentre (100, 28));   // sous OCTAVE
+    bannerArea = buttons.reduced (6, 0).withSizeKeepingCentre (buttons.getWidth() - 12, 30); // sous FORME..SENSIBILITÉ
     area.removeFromBottom (6);
     const int w = area.getWidth() / 7;
     for (auto* k : { &range, &time, &direct, &octave, &shape, &compact, &sens })

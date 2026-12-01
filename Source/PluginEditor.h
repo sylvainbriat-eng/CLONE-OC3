@@ -39,6 +39,10 @@ private:
     juce::Rectangle<int> barArea;
     float barCeiling = 150.0f, barNote = 0.0f, barMemory = 0.0f;
     void paintBar (juce::Graphics&);
+    juce::Rectangle<int> bannerArea;   // bandeau de mise à jour (sous FORME/COMPACT/SENSIBILITÉ)
+    juce::String bannerText;
+    bool bannerInstalled = false;
+    int bannerTicks = 0;
     juce::String noteText { "-" };
     float led = 0.0f;
 };
